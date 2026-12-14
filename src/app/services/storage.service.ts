@@ -20,6 +20,7 @@ export class StorageService {
     }
 
     LEGACY_SEEDS.forEach((k) => localStorage.removeItem(k));
+    localStorage.removeItem('rocky_sesion');
     Object.values(KEYS).forEach((k) => {
       if (k !== KEYS.seed) {
         localStorage.removeItem(k);
