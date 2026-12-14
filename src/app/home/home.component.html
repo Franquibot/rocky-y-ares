@@ -1,21 +1,27 @@
 <section class="home">
   <div class="home__hero">
-    <h1>Rocky y Ares</h1>
-    <p>Gestión digital de mascotas, citas e historial clínico.</p>
+    <div>
+      <p class="eyebrow">Rocky y Ares</p>
+      <h1>{{ saludo }}</h1>
+      <p>{{ subtitulo }}</p>
+    </div>
+    <div class="home__badge" [class.badge-owner]="auth.esDueno()">
+      {{ auth.esPersonal() ? 'Acceso personal' : 'Portal del dueño' }}
+    </div>
   </div>
 
   <div class="home__stats">
     <article>
       <h3>{{ totalMascotas }}</h3>
-      <p>Mascotas registradas</p>
+      <p>{{ auth.esPersonal() ? 'Mascotas registradas' : 'Mis mascotas' }}</p>
     </article>
     <article>
       <h3>{{ totalCitas }}</h3>
-      <p>Citas en agenda</p>
+      <p>{{ auth.esPersonal() ? 'Citas en agenda' : 'Mis citas' }}</p>
     </article>
     <article>
-      <h3>{{ citasProximas }}</h3>
-      <p>Citas próximas (48 h)</p>
+      <h3>{{ auth.esPersonal() ? citasPendientes : citasProximas }}</h3>
+      <p>{{ auth.esPersonal() ? 'Pendientes de confirmar' : 'Próximas (48 h)' }}</p>
     </article>
     <article>
       <h3>{{ totalAtenciones }}</h3>
@@ -24,8 +30,30 @@
   </div>
 
   <div class="home__actions">
-    <a routerLink="/mascotas/nueva" class="btn">Registrar mascota</a>
-    <a routerLink="/citas/nueva" class="btn btn--secondary">Agendar cita</a>
+    <a routerLink="/mascotas/nueva" class="btn">
+      {{ auth.esPersonal() ? 'Registrar mascota' : 'Agregar mi mascota' }}
+    </a>
+    <a routerLink="/citas/nueva" class="btn btn--secondary">
+      {{ auth.esPersonal() ? 'Agendar cita' : 'Solicitar cita' }}
+    </a>
     <a routerLink="/historial" class="btn btn--ghost">Ver historial</a>
   </div>
+
+  <section class="home__upcoming" *ngIf="proximas.length">
+    <div class="section-head">
+      <h2>Próximas citas</h2>
+      <a routerLink="/citas">Ver agenda</a>
+    </div>
+
+    <div class="upcoming-list">
+      <article *ngFor="let cita of proximas" [appHighlightProximaCita]="cita">
+        <div>
+          <h3>{{ cita.mascotaNombre }}</h3>
+          <p>{{ cita.fecha | fechaCita: cita.hora }}</p>
+          <p>{{ cita.motivo }}</p>
+        </div>
+        <span class="pill">{{ cita.estado | estadoCita }}</span>
+      </article>
+    </div>
+  </section>
 </section>

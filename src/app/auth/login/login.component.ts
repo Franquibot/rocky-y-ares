@@ -42,12 +42,12 @@ export class LoginComponent {
     }
 
     const { usuario, clave } = this.form.value;
-    const ok = this.auth.login(usuario, clave);
+    const resultado = this.auth.login(usuario, clave);
 
-    if (ok) {
+    if (resultado.ok) {
       this.router.navigate(['/inicio']);
     } else {
-      this.error = 'Usuario o contraseña incorrectos.';
+      this.error = resultado.mensaje ?? 'No se pudo iniciar sesión.';
     }
   }
 }

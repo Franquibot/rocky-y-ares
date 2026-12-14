@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { Atencion, Mascota } from '../../models';
+import { AuthService } from '../../services/auth.service';
 import { HistorialService } from '../../services/historial.service';
 import { MascotaService } from '../../services/mascota.service';
 
@@ -18,8 +19,10 @@ export class HistorialViewComponent implements OnInit {
   form: FormGroup;
   submitted = false;
   mostrarFormulario = false;
+  error = '';
 
   constructor(
+    public auth: AuthService,
     private route: ActivatedRoute,
     private mascotaService: MascotaService,
     private historialService: HistorialService,
@@ -37,7 +40,7 @@ export class HistorialViewComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.mascotas = this.mascotaService.obtenerTodas();
+    this.mascotas = this.mascotaService.obtenerVisibles();
     this.mascotaId = this.route.snapshot.paramMap.get('mascotaId') ?? '';
     if (!this.mascotaId && this.mascotas.length) {
       this.mascotaId = this.mascotas[0].id;
@@ -61,26 +64,32 @@ export class HistorialViewComponent implements OnInit {
 
   onSubmit(): void {
     this.submitted = true;
+    this.error = '';
     if (this.form.invalid || !this.mascotaId) {
       return;
     }
 
     const v = this.form.value;
-    this.historialService.crear({
-      mascotaId: this.mascotaId,
-      fecha: v.fecha,
-      diagnostico: v.diagnostico,
-      tratamiento: v.tratamiento
-    });
+    try {
+      this.historialService.crear({
+        mascotaId: this.mascotaId,
+        fecha: v.fecha,
+        diagnostico: v.diagnostico,
+        tratamiento: v.tratamiento,
+        veterinario: this.auth.usuarioActual?.nombre ?? 'Personal'
+      });
 
-    this.form.reset({
-      fecha: new Date().toISOString().slice(0, 10),
-      diagnostico: '',
-      tratamiento: ''
-    });
-    this.submitted = false;
-    this.mostrarFormulario = false;
-    this.cargar();
+      this.form.reset({
+        fecha: new Date().toISOString().slice(0, 10),
+        diagnostico: '',
+        tratamiento: ''
+      });
+      this.submitted = false;
+      this.mostrarFormulario = false;
+      this.cargar();
+    } catch (e) {
+      this.error = e instanceof Error ? e.message : 'No se pudo guardar la atención.';
+    }
   }
 
   nombreMascota(): string {

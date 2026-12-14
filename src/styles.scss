@@ -11,7 +11,8 @@ body {
   font-family: 'Trebuchet MS', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   color: #1b2e27;
   background:
-    linear-gradient(180deg, #eef6f2 0%, #f7fbf9 40%, #eef4f1 100%);
+    radial-gradient(circle at top right, rgba(31, 107, 82, 0.08), transparent 28%),
+    linear-gradient(180deg, #eef6f2 0%, #f7fbf9 42%, #eef4f1 100%);
 }
 
 button,
@@ -23,4 +24,8 @@ textarea {
 
 a {
   color: inherit;
+}
+
+code {
+  font-family: Consolas, 'Courier New', monospace;
 }

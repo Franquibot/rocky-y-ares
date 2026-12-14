@@ -1,3 +1,4 @@
+export type RolUsuario = 'personal' | 'dueno';
 export type EstadoCita = 'pendiente' | 'confirmada' | 'completada' | 'cancelada';
 
 export interface Dueno {
@@ -7,6 +8,16 @@ export interface Dueno {
   email: string;
 }
 
+export interface Usuario {
+  id: string;
+  usuario: string;
+  clave: string;
+  nombre: string;
+  rol: RolUsuario;
+  duenoId?: string;
+  activo: boolean;
+}
+
 export interface Mascota {
   id: string;
   nombre: string;
@@ -14,6 +25,8 @@ export interface Mascota {
   raza: string;
   edad: number;
   duenoId: string;
+  sexo?: string;
+  notas?: string;
 }
 
 export interface Cita {
@@ -23,6 +36,8 @@ export interface Cita {
   hora: string;
   motivo: string;
   estado: EstadoCita;
+  solicitadoPor: RolUsuario;
+  notasPersonal?: string;
 }
 
 export interface Atencion {
@@ -32,9 +47,13 @@ export interface Atencion {
   fecha: string;
   diagnostico: string;
   tratamiento: string;
+  veterinario: string;
 }
 
 export interface UsuarioSesion {
+  id: string;
   usuario: string;
   nombre: string;
+  rol: RolUsuario;
+  duenoId?: string;
 }

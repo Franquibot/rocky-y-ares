@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Dueno, Mascota } from '../../models';
+import { AuthService } from '../../services/auth.service';
 import { MascotaService } from '../../services/mascota.service';
 
 @Component({
@@ -14,6 +15,7 @@ export class MascotaDetailComponent implements OnInit {
   dueno?: Dueno;
 
   constructor(
+    public auth: AuthService,
     private route: ActivatedRoute,
     private router: Router,
     private mascotaService: MascotaService

@@ -1,32 +1,53 @@
-<section class="login">
-  <div class="login__panel">
-    <div class="login__brand">
+<section class="auth-shell">
+  <div class="auth-card">
+    <aside class="auth-card__aside">
+      <p class="eyebrow">Clínica Veterinaria</p>
       <h1>Rocky y Ares</h1>
-      <p>Clínica Veterinaria</p>
+      <p class="lead">
+        Plataforma de atención para personal clínico y dueños de mascotas:
+        citas, registros e historial en un solo lugar.
+      </p>
+      <ul>
+        <li>Agenda digital con control de horarios</li>
+        <li>Historial clínico por mascota</li>
+        <li>Acceso diferenciado por tipo de usuario</li>
+      </ul>
+    </aside>
+
+    <div class="auth-card__form">
+      <h2>Iniciar sesión</h2>
+      <p class="muted">Ingrese con su cuenta de personal o de dueño.</p>
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+        <label>
+          Usuario
+          <input type="text" formControlName="usuario" autocomplete="username" />
+          <small class="error" *ngIf="submitted && f['usuario'].errors">El usuario es obligatorio.</small>
+        </label>
+
+        <label>
+          Contraseña
+          <input type="password" formControlName="clave" autocomplete="current-password" />
+          <small class="error" *ngIf="submitted && f['clave'].errors">Mínimo 6 caracteres.</small>
+        </label>
+
+        <p class="error" *ngIf="error">{{ error }}</p>
+
+        <button type="submit" class="btn-primary" [disabled]="submitted && form.invalid">Entrar</button>
+      </form>
+
+      <p class="switch">
+        ¿Es dueño y aún no tiene cuenta?
+        <a routerLink="/auth/registro">Crear cuenta</a>
+      </p>
+
+      <div class="demo-box">
+        <strong>Cuentas de prueba</strong>
+        <p>Personal: <code>admin</code> / <code>rocky2026</code></p>
+        <p>Recepción: <code>recepcion</code> / <code>rocky2026</code></p>
+        <p>Dueño: <code>maria</code> / <code>maria123</code></p>
+        <p>Dueño: <code>carlos</code> / <code>carlos123</code></p>
+      </div>
     </div>
-
-    <form class="login__form" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
-      <h2>Ingreso del personal</h2>
-
-      <label>
-        Usuario
-        <input type="text" formControlName="usuario" autocomplete="username" />
-        <small class="error" *ngIf="submitted && f['usuario'].errors">El usuario es obligatorio.</small>
-      </label>
-
-      <label>
-        Contraseña
-        <input type="password" formControlName="clave" autocomplete="current-password" />
-        <small class="error" *ngIf="submitted && f['clave'].errors">
-          La contraseña es obligatoria (mínimo 6 caracteres).
-        </small>
-      </label>
-
-      <p class="error" *ngIf="error">{{ error }}</p>
-
-      <button type="submit" [disabled]="submitted && form.invalid">Entrar</button>
-
-      <p class="login__hint">Demo: usuario <strong>admin</strong> / clave <strong>rocky2026</strong></p>
-    </form>
   </div>
 </section>

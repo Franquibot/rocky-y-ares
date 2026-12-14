@@ -2,9 +2,21 @@
   <div class="page__header">
     <div>
       <h1>Historial de atención</h1>
-      <p>Consulta y registra atenciones por mascota.</p>
+      <p>
+        {{
+          auth.esPersonal()
+            ? 'Consulte y registre atenciones clínicas por mascota.'
+            : 'Consulte el historial clínico de sus mascotas (solo lectura).'
+        }}
+      </p>
     </div>
-    <button type="button" class="btn" (click)="mostrarFormulario = !mostrarFormulario" [disabled]="!mascotaId">
+    <button
+      type="button"
+      class="btn"
+      *ngIf="auth.esPersonal()"
+      (click)="mostrarFormulario = !mostrarFormulario"
+      [disabled]="!mascotaId"
+    >
       {{ mostrarFormulario ? 'Cerrar formulario' : 'Registrar atención' }}
     </button>
   </div>
@@ -19,7 +31,7 @@
 
   <form
     class="form-card"
-    *ngIf="mostrarFormulario"
+    *ngIf="mostrarFormulario && auth.esPersonal()"
     [formGroup]="form"
     (ngSubmit)="onSubmit()"
     novalidate
@@ -44,12 +56,17 @@
       <small class="error" *ngIf="submitted && f['tratamiento'].errors">Mínimo 5 caracteres.</small>
     </label>
 
+    <p class="error" *ngIf="error">{{ error }}</p>
+
     <button type="submit" class="btn" [disabled]="submitted && form.invalid">Guardar atención</button>
   </form>
 
   <div class="timeline" *ngIf="mascotaId && atenciones.length; else vacio">
     <article class="atencion" *ngFor="let a of atenciones">
-      <h3>{{ a.fecha | fechaCita }}</h3>
+      <div class="atencion__head">
+        <h3>{{ a.fecha | fechaCita }}</h3>
+        <span>{{ a.veterinario }}</span>
+      </div>
       <p><strong>Diagnóstico:</strong> {{ a.diagnostico }}</p>
       <p><strong>Tratamiento:</strong> {{ a.tratamiento }}</p>
     </article>

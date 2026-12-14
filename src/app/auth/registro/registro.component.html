@@ -1,0 +1,54 @@
+<section class="auth-shell">
+  <div class="auth-card compact">
+    <div class="auth-card__form">
+      <p class="eyebrow">Rocky y Ares</p>
+      <h2>Registro de dueño</h2>
+      <p class="muted">Cree su cuenta para gestionar mascotas, solicitar citas y consultar historial.</p>
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+        <div class="grid">
+          <label>
+            Nombre completo
+            <input type="text" formControlName="nombre" />
+            <small class="error" *ngIf="submitted && f['nombre'].errors">Nombre obligatorio.</small>
+          </label>
+
+          <label>
+            Teléfono (9 dígitos)
+            <input type="text" formControlName="telefono" maxlength="9" />
+            <small class="error" *ngIf="submitted && f['telefono'].errors">Teléfono inválido.</small>
+          </label>
+
+          <label class="span-2">
+            Correo electrónico
+            <input type="email" formControlName="email" />
+            <small class="error" *ngIf="submitted && f['email'].errors">Correo inválido.</small>
+          </label>
+
+          <label>
+            Usuario
+            <input type="text" formControlName="usuario" autocomplete="username" />
+            <small class="error" *ngIf="submitted && f['usuario'].errors">Mínimo 4 caracteres.</small>
+          </label>
+
+          <label>
+            Contraseña
+            <input type="password" formControlName="clave" autocomplete="new-password" />
+            <small class="error" *ngIf="submitted && f['clave'].errors">Mínimo 6 caracteres.</small>
+          </label>
+        </div>
+
+        <p class="error" *ngIf="error">{{ error }}</p>
+
+        <button type="submit" class="btn-primary" [disabled]="submitted && form.invalid">
+          Crear cuenta
+        </button>
+      </form>
+
+      <p class="switch">
+        ¿Ya tiene cuenta?
+        <a routerLink="/auth/login">Iniciar sesión</a>
+      </p>
+    </div>
+  </div>
+</section>

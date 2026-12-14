@@ -1,13 +1,16 @@
 import { Injectable } from '@angular/core';
-import { Atencion, Cita, Dueno, Mascota } from '../models';
+import { Atencion, Cita, Dueno, Mascota, Usuario } from '../models';
 
 const KEYS = {
+  usuarios: 'rocky_usuarios',
   duenos: 'rocky_duenos',
   mascotas: 'rocky_mascotas',
   citas: 'rocky_citas',
   atenciones: 'rocky_atenciones',
-  seed: 'rocky_seed_v1'
+  seed: 'rocky_seed_v2'
 };
+
+const LEGACY_SEEDS = ['rocky_seed_v1'];
 
 @Injectable({ providedIn: 'root' })
 export class StorageService {
@@ -15,6 +18,13 @@ export class StorageService {
     if (localStorage.getItem(KEYS.seed)) {
       return;
     }
+
+    LEGACY_SEEDS.forEach((k) => localStorage.removeItem(k));
+    Object.values(KEYS).forEach((k) => {
+      if (k !== KEYS.seed) {
+        localStorage.removeItem(k);
+      }
+    });
 
     const duenos: Dueno[] = [
       {
@@ -31,6 +41,43 @@ export class StorageService {
       }
     ];
 
+    const usuarios: Usuario[] = [
+      {
+        id: 'u1',
+        usuario: 'admin',
+        clave: 'rocky2026',
+        nombre: 'Ana Torres',
+        rol: 'personal',
+        activo: true
+      },
+      {
+        id: 'u2',
+        usuario: 'recepcion',
+        clave: 'rocky2026',
+        nombre: 'Luis Mendoza',
+        rol: 'personal',
+        activo: true
+      },
+      {
+        id: 'u3',
+        usuario: 'maria',
+        clave: 'maria123',
+        nombre: 'María López',
+        rol: 'dueno',
+        duenoId: 'd1',
+        activo: true
+      },
+      {
+        id: 'u4',
+        usuario: 'carlos',
+        clave: 'carlos123',
+        nombre: 'Carlos Ruiz',
+        rol: 'dueno',
+        duenoId: 'd2',
+        activo: true
+      }
+    ];
+
     const mascotas: Mascota[] = [
       {
         id: 'm1',
@@ -38,7 +85,9 @@ export class StorageService {
         especie: 'Perro',
         raza: 'Labrador',
         edad: 4,
-        duenoId: 'd1'
+        duenoId: 'd1',
+        sexo: 'Macho',
+        notas: 'Paciente frecuente de la clínica'
       },
       {
         id: 'm2',
@@ -46,7 +95,8 @@ export class StorageService {
         especie: 'Perro',
         raza: 'Pastor alemán',
         edad: 3,
-        duenoId: 'd2'
+        duenoId: 'd2',
+        sexo: 'Macho'
       },
       {
         id: 'm3',
@@ -54,7 +104,8 @@ export class StorageService {
         especie: 'Gato',
         raza: 'Siamés',
         edad: 2,
-        duenoId: 'd1'
+        duenoId: 'd1',
+        sexo: 'Hembra'
       }
     ];
 
@@ -63,7 +114,6 @@ export class StorageService {
     manana.setDate(hoy.getDate() + 1);
     const pasado = new Date(hoy);
     pasado.setDate(hoy.getDate() - 7);
-
     const fmt = (d: Date): string => d.toISOString().slice(0, 10);
 
     const citas: Cita[] = [
@@ -73,7 +123,8 @@ export class StorageService {
         fecha: fmt(manana),
         hora: '10:00',
         motivo: 'Vacunación anual',
-        estado: 'confirmada'
+        estado: 'confirmada',
+        solicitadoPor: 'dueno'
       },
       {
         id: 'c2',
@@ -81,7 +132,8 @@ export class StorageService {
         fecha: fmt(hoy),
         hora: '16:00',
         motivo: 'Control general',
-        estado: 'pendiente'
+        estado: 'pendiente',
+        solicitadoPor: 'dueno'
       },
       {
         id: 'c3',
@@ -89,7 +141,9 @@ export class StorageService {
         fecha: fmt(pasado),
         hora: '11:30',
         motivo: 'Consulta digestiva',
-        estado: 'completada'
+        estado: 'completada',
+        solicitadoPor: 'personal',
+        notasPersonal: 'Atención completada en consulta'
       }
     ];
 
@@ -100,18 +154,21 @@ export class StorageService {
         citaId: 'c3',
         fecha: fmt(pasado),
         diagnostico: 'Gastritis leve',
-        tratamiento: 'Dieta blanda y protectores gástricos por 5 días'
+        tratamiento: 'Dieta blanda y protectores gástricos por 5 días',
+        veterinario: 'Ana Torres'
       },
       {
         id: 'a2',
         mascotaId: 'm1',
         fecha: fmt(pasado),
         diagnostico: 'Control rutinario',
-        tratamiento: 'Sin novedades. Próxima vacuna en 12 meses'
+        tratamiento: 'Sin novedades. Próxima vacuna en 12 meses',
+        veterinario: 'Ana Torres'
       }
     ];
 
     this.guardar(KEYS.duenos, duenos);
+    this.guardar(KEYS.usuarios, usuarios);
     this.guardar(KEYS.mascotas, mascotas);
     this.guardar(KEYS.citas, citas);
     this.guardar(KEYS.atenciones, atenciones);
@@ -133,6 +190,14 @@ export class StorageService {
 
   private guardar<T>(clave: string, data: T[]): void {
     localStorage.setItem(clave, JSON.stringify(data));
+  }
+
+  obtenerUsuarios(): Usuario[] {
+    return this.leer<Usuario>(KEYS.usuarios);
+  }
+
+  guardarUsuarios(usuarios: Usuario[]): void {
+    this.guardar(KEYS.usuarios, usuarios);
   }
 
   obtenerDuenos(): Dueno[] {

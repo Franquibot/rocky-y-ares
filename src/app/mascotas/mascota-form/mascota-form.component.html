@@ -1,6 +1,12 @@
 <section class="page">
   <h1>{{ titulo }}</h1>
-  <p class="subtitle">Complete los datos de la mascota y su dueño.</p>
+  <p class="subtitle">
+    {{
+      auth.esDueno()
+        ? 'La mascota quedará asociada a su cuenta.'
+        : 'Complete los datos clínicos y de contacto del dueño.'
+    }}
+  </p>
 
   <form class="form-card" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
     <fieldset>
@@ -36,13 +42,49 @@
           <input type="number" formControlName="edad" min="0" max="40" />
           <small class="error" *ngIf="submitted && f['edad'].errors">Edad entre 0 y 40.</small>
         </label>
+
+        <label>
+          Sexo
+          <select formControlName="sexo">
+            <option value="">No especificado</option>
+            <option value="Macho">Macho</option>
+            <option value="Hembra">Hembra</option>
+          </select>
+        </label>
+
+        <label class="span-2">
+          Notas
+          <textarea rows="2" formControlName="notas" placeholder="Alergias, comportamiento, observaciones"></textarea>
+        </label>
       </div>
     </fieldset>
 
-    <fieldset>
+    <fieldset *ngIf="auth.esPersonal() && !editando">
       <legend>Dueño</legend>
 
-      <div class="grid">
+      <div class="mode-switch">
+        <button type="button" class="chip" [class.active]="modoDuenoExistente" (click)="usarDuenoExistente()">
+          Dueño registrado
+        </button>
+        <button type="button" class="chip" [class.active]="!modoDuenoExistente" (click)="usarNuevoDueno()">
+          Nuevo dueño
+        </button>
+      </div>
+
+      <div class="grid" *ngIf="modoDuenoExistente">
+        <label class="span-2">
+          Seleccionar dueño
+          <select formControlName="duenoId">
+            <option value="">Seleccione</option>
+            <option *ngFor="let d of duenos" [value]="d.id">
+              {{ d.nombre }} · {{ d.telefono }}
+            </option>
+          </select>
+          <small class="error" *ngIf="submitted && f['duenoId'].errors">Seleccione un dueño.</small>
+        </label>
+      </div>
+
+      <div class="grid" *ngIf="!modoDuenoExistente">
         <label>
           Nombre completo
           <input type="text" formControlName="duenoNombre" />

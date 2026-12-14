@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { Dueno, Mascota } from '../models';
+import { AuthService } from './auth.service';
 import { StorageService } from './storage.service';
 
 export interface MascotaConDueno extends Mascota {
@@ -12,7 +13,10 @@ export class MascotaService {
   private readonly mascotasSubject: BehaviorSubject<Mascota[]>;
   private readonly duenosSubject: BehaviorSubject<Dueno[]>;
 
-  constructor(private storage: StorageService) {
+  constructor(
+    private storage: StorageService,
+    private auth: AuthService
+  ) {
     this.mascotasSubject = new BehaviorSubject<Mascota[]>(this.storage.obtenerMascotas());
     this.duenosSubject = new BehaviorSubject<Dueno[]>(this.storage.obtenerDuenos());
   }
@@ -29,16 +33,38 @@ export class MascotaService {
     return this.mascotasSubject.value;
   }
 
+  obtenerVisibles(): Mascota[] {
+    const sesion = this.auth.usuarioActual;
+    if (!sesion) {
+      return [];
+    }
+    if (sesion.rol === 'personal') {
+      return this.obtenerTodas();
+    }
+    return this.obtenerTodas().filter((m) => m.duenoId === sesion.duenoId);
+  }
+
   obtenerPorId(id: string): Mascota | undefined {
-    return this.mascotasSubject.value.find((m) => m.id === id);
+    const mascota = this.mascotasSubject.value.find((m) => m.id === id);
+    if (!mascota) {
+      return undefined;
+    }
+    if (!this.puedeVer(mascota)) {
+      return undefined;
+    }
+    return mascota;
   }
 
   obtenerDuenoPorId(id: string): Dueno | undefined {
     return this.duenosSubject.value.find((d) => d.id === id);
   }
 
+  obtenerDuenos(): Dueno[] {
+    return this.duenosSubject.value;
+  }
+
   obtenerConDueno(): MascotaConDueno[] {
-    return this.mascotasSubject.value.map((m) => ({
+    return this.obtenerVisibles().map((m) => ({
       ...m,
       dueno: this.obtenerDuenoPorId(m.duenoId) ?? {
         id: '',
@@ -47,6 +73,32 @@ export class MascotaService {
         email: ''
       }
     }));
+  }
+
+  puedeVer(mascota: Mascota): boolean {
+    const sesion = this.auth.usuarioActual;
+    if (!sesion) {
+      return false;
+    }
+    if (sesion.rol === 'personal') {
+      return true;
+    }
+    return mascota.duenoId === sesion.duenoId;
+  }
+
+  crearParaDuenoExistente(
+    mascota: Omit<Mascota, 'id'>,
+    duenoId: string
+  ): Mascota {
+    const nuevaMascota: Mascota = {
+      id: this.storage.generarId('m'),
+      ...mascota,
+      duenoId
+    };
+    const mascotas = [...this.mascotasSubject.value, nuevaMascota];
+    this.storage.guardarMascotas(mascotas);
+    this.mascotasSubject.next(mascotas);
+    return nuevaMascota;
   }
 
   crear(mascota: Omit<Mascota, 'id'>, dueno: Omit<Dueno, 'id'>): Mascota {
@@ -69,10 +121,20 @@ export class MascotaService {
     return nuevaMascota;
   }
 
+  crearComoDuenoAutenticado(
+    datos: Omit<Mascota, 'id' | 'duenoId'>
+  ): Mascota | undefined {
+    const duenoId = this.auth.usuarioActual?.duenoId;
+    if (!duenoId) {
+      return undefined;
+    }
+    return this.crearParaDuenoExistente({ ...datos, duenoId }, duenoId);
+  }
+
   actualizar(id: string, datos: Partial<Mascota>, duenoDatos?: Partial<Dueno>): Mascota | undefined {
     const mascotas = [...this.mascotasSubject.value];
     const index = mascotas.findIndex((m) => m.id === id);
-    if (index < 0) {
+    if (index < 0 || !this.puedeVer(mascotas[index])) {
       return undefined;
     }
 
@@ -80,7 +142,7 @@ export class MascotaService {
     this.storage.guardarMascotas(mascotas);
     this.mascotasSubject.next(mascotas);
 
-    if (duenoDatos) {
+    if (duenoDatos && this.auth.esPersonal()) {
       const duenos = [...this.duenosSubject.value];
       const dIndex = duenos.findIndex((d) => d.id === mascotas[index].duenoId);
       if (dIndex >= 0) {
@@ -94,6 +156,9 @@ export class MascotaService {
   }
 
   eliminar(id: string): boolean {
+    if (!this.auth.esPersonal()) {
+      return false;
+    }
     const mascotas = this.mascotasSubject.value.filter((m) => m.id !== id);
     if (mascotas.length === this.mascotasSubject.value.length) {
       return false;
@@ -101,5 +166,9 @@ export class MascotaService {
     this.storage.guardarMascotas(mascotas);
     this.mascotasSubject.next(mascotas);
     return true;
+  }
+
+  refrescarDuenos(): void {
+    this.duenosSubject.next(this.storage.obtenerDuenos());
   }
 }

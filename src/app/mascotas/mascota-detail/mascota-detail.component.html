@@ -2,19 +2,35 @@
   <div class="page__header">
     <div>
       <h1>{{ mascota.nombre }}</h1>
-      <p>{{ mascota.especie }} · {{ mascota.raza }} · {{ mascota.edad }} años</p>
+      <p>
+        {{ mascota.especie }} · {{ mascota.raza }} · {{ mascota.edad }} años
+        <span *ngIf="mascota.sexo"> · {{ mascota.sexo }}</span>
+      </p>
     </div>
     <div class="actions">
       <a [routerLink]="['/mascotas', mascota.id, 'editar']" class="btn">Editar</a>
       <a [routerLink]="['/historial', mascota.id]" class="btn btn--secondary">Historial</a>
-      <a [routerLink]="['/citas/nueva']" [queryParams]="{ mascotaId: mascota.id }" class="btn btn--ghost">Agendar cita</a>
+      <a
+        [routerLink]="['/citas/nueva']"
+        [queryParams]="{ mascotaId: mascota.id }"
+        class="btn btn--ghost"
+      >
+        {{ auth.esPersonal() ? 'Agendar cita' : 'Solicitar cita' }}
+      </a>
     </div>
   </div>
 
-  <article class="card" *ngIf="dueno">
-    <h2>Dueño</h2>
-    <p><strong>Nombre:</strong> {{ dueno.nombre }}</p>
-    <p><strong>Teléfono:</strong> {{ dueno.telefono }}</p>
-    <p><strong>Correo:</strong> {{ dueno.email }}</p>
-  </article>
+  <div class="grid">
+    <article class="card" *ngIf="dueno && auth.esPersonal()">
+      <h2>Dueño</h2>
+      <p><strong>Nombre:</strong> {{ dueno.nombre }}</p>
+      <p><strong>Teléfono:</strong> {{ dueno.telefono }}</p>
+      <p><strong>Correo:</strong> {{ dueno.email }}</p>
+    </article>
+
+    <article class="card" *ngIf="mascota.notas">
+      <h2>Notas clínicas</h2>
+      <p>{{ mascota.notas }}</p>
+    </article>
+  </div>
 </section>

@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { AuthService } from '../../services/auth.service';
 import { MascotaConDueno, MascotaService } from '../../services/mascota.service';
 
 @Component({
@@ -10,7 +11,10 @@ import { MascotaConDueno, MascotaService } from '../../services/mascota.service'
 export class MascotaListComponent implements OnInit {
   mascotas: MascotaConDueno[] = [];
 
-  constructor(private mascotaService: MascotaService) {}
+  constructor(
+    public auth: AuthService,
+    private mascotaService: MascotaService
+  ) {}
 
   ngOnInit(): void {
     this.cargar();
@@ -21,6 +25,9 @@ export class MascotaListComponent implements OnInit {
   }
 
   eliminar(id: string, nombre: string): void {
+    if (!this.auth.esPersonal()) {
+      return;
+    }
     if (confirm(`¿Eliminar a ${nombre} del registro?`)) {
       this.mascotaService.eliminar(id);
       this.cargar();

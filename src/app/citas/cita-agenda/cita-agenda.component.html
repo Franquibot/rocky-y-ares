@@ -1,10 +1,18 @@
 <section class="page">
   <div class="page__header">
     <div>
-      <h1>Agenda de citas</h1>
-      <p>Las citas próximas (48 h) aparecen resaltadas.</p>
+      <h1>{{ auth.esPersonal() ? 'Agenda de citas' : 'Mis citas' }}</h1>
+      <p>
+        {{
+          auth.esPersonal()
+            ? 'Confirme solicitudes, controle horarios y actualice estados.'
+            : 'Solicite citas y cancele pendientes cuando lo necesite. Las próximas aparecen resaltadas.'
+        }}
+      </p>
     </div>
-    <a routerLink="/citas/nueva" class="btn">Nueva cita</a>
+    <a routerLink="/citas/nueva" class="btn">
+      {{ auth.esPersonal() ? 'Nueva cita' : 'Solicitar cita' }}
+    </a>
   </div>
 
   <div class="filters">
@@ -14,6 +22,8 @@
     </label>
     <button type="button" class="btn btn--ghost" (click)="fechaFiltro = ''; cargar()">Ver todas</button>
   </div>
+
+  <p class="error" *ngIf="error">{{ error }}</p>
 
   <div class="agenda" *ngIf="citas.length; else vacio">
     <article
@@ -25,17 +35,31 @@
         <h3>{{ cita.mascotaNombre }}</h3>
         <p>{{ cita.fecha | fechaCita: cita.hora }}</p>
         <p>{{ cita.motivo }}</p>
+        <p class="meta">Solicitada por: {{ cita.solicitadoPor === 'dueno' ? 'Dueño' : 'Personal' }}</p>
         <span [class]="claseEstado(cita.estado)">{{ cita.estado | estadoCita }}</span>
       </div>
 
       <div class="cita-card__actions">
-        <label>
-          Estado
-          <select [ngModel]="cita.estado" (ngModelChange)="cambiarEstado(cita.id, $event)">
-            <option *ngFor="let e of estados" [value]="e">{{ e | estadoCita }}</option>
-          </select>
-        </label>
-        <button type="button" class="link-danger" (click)="eliminar(cita.id)">Eliminar</button>
+        <ng-container *ngIf="auth.esPersonal(); else duenoAcciones">
+          <label>
+            Estado
+            <select [ngModel]="cita.estado" (ngModelChange)="cambiarEstado(cita.id, $event)">
+              <option *ngFor="let e of estados" [value]="e">{{ e | estadoCita }}</option>
+            </select>
+          </label>
+          <button type="button" class="link-danger" (click)="eliminar(cita.id)">Eliminar</button>
+        </ng-container>
+
+        <ng-template #duenoAcciones>
+          <button
+            type="button"
+            class="btn btn--ghost"
+            *ngIf="cita.estado === 'pendiente' || cita.estado === 'confirmada'"
+            (click)="cancelarComoDueno(cita.id)"
+          >
+            Cancelar cita
+          </button>
+        </ng-template>
       </div>
     </article>
   </div>

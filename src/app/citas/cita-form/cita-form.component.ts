@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, ValidationErrors, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Mascota } from '../../models';
+import { AuthService } from '../../services/auth.service';
 import { CitaService } from '../../services/cita.service';
 import { MascotaService } from '../../services/mascota.service';
 
@@ -20,6 +21,7 @@ export class CitaFormComponent implements OnInit {
 
   constructor(
     private fb: FormBuilder,
+    public auth: AuthService,
     private citaService: CitaService,
     private mascotaService: MascotaService,
     private route: ActivatedRoute,
@@ -42,8 +44,18 @@ export class CitaFormComponent implements OnInit {
     return this.form.controls;
   }
 
+  get titulo(): string {
+    return this.auth.esPersonal() ? 'Agendar cita' : 'Solicitar cita';
+  }
+
+  get ayuda(): string {
+    return this.auth.esPersonal()
+      ? 'La cita quedará confirmada automáticamente.'
+      : 'Su solicitud quedará pendiente hasta que el personal la confirme. Horario: 09:00 a 17:30.';
+  }
+
   ngOnInit(): void {
-    this.mascotas = this.mascotaService.obtenerTodas();
+    this.mascotas = this.mascotaService.obtenerVisibles();
     const mascotaId = this.route.snapshot.queryParamMap.get('mascotaId');
     if (mascotaId) {
       this.form.patchValue({ mascotaId });

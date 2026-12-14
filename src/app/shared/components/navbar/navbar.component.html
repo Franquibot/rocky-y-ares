@@ -1,15 +1,31 @@
 <header class="navbar" *ngIf="auth.estaAutenticado()">
-  <div class="navbar__brand">
-    <a routerLink="/inicio">Rocky y Ares</a>
-    <span class="navbar__tag">Clínica Veterinaria</span>
+  <div class="navbar__top">
+    <div class="navbar__brand">
+      <a routerLink="/inicio">Rocky y Ares</a>
+      <span class="navbar__tag">Clínica Veterinaria</span>
+    </div>
+
+    <button type="button" class="navbar__burger" (click)="toggleMenu()" aria-label="Menú">
+      Menú
+    </button>
   </div>
 
-  <nav class="navbar__links">
-    <a routerLink="/inicio" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Inicio</a>
-    <a routerLink="/mascotas" routerLinkActive="active">Mascotas</a>
-    <a routerLink="/citas" routerLinkActive="active">Citas</a>
-    <a routerLink="/historial" routerLinkActive="active">Historial</a>
+  <nav class="navbar__links" [class.is-open]="menuAbierto">
+    <a routerLink="/inicio" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="menuAbierto = false">Inicio</a>
+    <a routerLink="/mascotas" routerLinkActive="active" (click)="menuAbierto = false">
+      {{ auth.esPersonal() ? 'Mascotas' : 'Mis mascotas' }}
+    </a>
+    <a routerLink="/citas" routerLinkActive="active" (click)="menuAbierto = false">
+      {{ auth.esPersonal() ? 'Agenda' : 'Mis citas' }}
+    </a>
+    <a routerLink="/historial" routerLinkActive="active" (click)="menuAbierto = false">Historial</a>
   </nav>
 
-  <button type="button" class="navbar__logout" (click)="cerrarSesion()">Salir</button>
+  <div class="navbar__user">
+    <div class="navbar__meta">
+      <strong>{{ auth.usuarioActual?.nombre }}</strong>
+      <span>{{ etiquetaRol }}</span>
+    </div>
+    <button type="button" class="navbar__logout" (click)="cerrarSesion()">Salir</button>
+  </div>
 </header>

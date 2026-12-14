@@ -41,6 +41,12 @@
   border: 1px solid #1f6b52;
 }
 
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.9rem;
+}
+
 .card {
   background: #fff;
   border: 1px solid #d7e6df;
