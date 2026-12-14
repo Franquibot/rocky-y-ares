@@ -1,34 +1,36 @@
-<section class="page" *ngIf="mascota">
-  <div class="page__header">
-    <div>
+<section class="page detail" *ngIf="mascota">
+  <div class="detail-hero">
+    <div class="detail-hero__media" [attr.data-especie]="mascota.especie" aria-hidden="true"></div>
+    <div class="detail-hero__copy">
+      <p class="brand">Rocky y Ares</p>
       <h1>{{ mascota.nombre }}</h1>
       <p>
         {{ mascota.especie }} · {{ mascota.raza }} · {{ mascota.edad }} años
         <span *ngIf="mascota.sexo"> · {{ mascota.sexo }}</span>
       </p>
-    </div>
-    <div class="actions">
-      <a [routerLink]="['/mascotas', mascota.id, 'editar']" class="btn">Editar</a>
-      <a [routerLink]="['/historial', mascota.id]" class="btn btn--secondary">Historial</a>
-      <a
-        [routerLink]="['/citas/nueva']"
-        [queryParams]="{ mascotaId: mascota.id }"
-        class="btn btn--ghost"
-      >
-        {{ auth.esPersonal() ? 'Agendar cita' : 'Solicitar cita' }}
-      </a>
+      <div class="actions">
+        <a [routerLink]="['/mascotas', mascota.id, 'editar']" class="btn">Editar</a>
+        <a [routerLink]="['/historial', mascota.id]" class="btn btn--secondary">Historial</a>
+        <a
+          [routerLink]="['/citas/nueva']"
+          [queryParams]="{ mascotaId: mascota.id }"
+          class="btn btn--ghost"
+        >
+          {{ auth.esPersonal() ? 'Agendar cita' : 'Solicitar cita' }}
+        </a>
+      </div>
     </div>
   </div>
 
-  <div class="grid">
-    <article class="card" *ngIf="dueno && auth.esPersonal()">
-      <h2>Dueño</h2>
+  <div class="detail-grid">
+    <article class="panel" *ngIf="dueno && auth.esPersonal()">
+      <h2>Dueño responsable</h2>
       <p><strong>Nombre:</strong> {{ dueno.nombre }}</p>
       <p><strong>Teléfono:</strong> {{ dueno.telefono }}</p>
       <p><strong>Correo:</strong> {{ dueno.email }}</p>
     </article>
 
-    <article class="card" *ngIf="mascota.notas">
+    <article class="panel" *ngIf="mascota.notas">
       <h2>Notas clínicas</h2>
       <p>{{ mascota.notas }}</p>
     </article>

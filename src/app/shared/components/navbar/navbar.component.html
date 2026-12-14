@@ -1,31 +1,34 @@
 <header class="navbar" *ngIf="auth.estaAutenticado()">
-  <div class="navbar__top">
-    <div class="navbar__brand">
-      <a routerLink="/inicio">Rocky y Ares</a>
-      <span class="navbar__tag">Clínica Veterinaria</span>
-    </div>
+  <div class="navbar__inner">
+    <a routerLink="/inicio" class="navbar__brand">
+      <span class="navbar__mark" aria-hidden="true"></span>
+      <span>
+        <strong>Rocky y Ares</strong>
+        <small>Clínica Veterinaria</small>
+      </span>
+    </a>
 
-    <button type="button" class="navbar__burger" (click)="toggleMenu()" aria-label="Menú">
-      Menú
+    <button type="button" class="navbar__burger" (click)="toggleMenu()" aria-label="Abrir menú">
+      <span></span><span></span><span></span>
     </button>
-  </div>
 
-  <nav class="navbar__links" [class.is-open]="menuAbierto">
-    <a routerLink="/inicio" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="menuAbierto = false">Inicio</a>
-    <a routerLink="/mascotas" routerLinkActive="active" (click)="menuAbierto = false">
-      {{ auth.esPersonal() ? 'Mascotas' : 'Mis mascotas' }}
-    </a>
-    <a routerLink="/citas" routerLinkActive="active" (click)="menuAbierto = false">
-      {{ auth.esPersonal() ? 'Agenda' : 'Mis citas' }}
-    </a>
-    <a routerLink="/historial" routerLinkActive="active" (click)="menuAbierto = false">Historial</a>
-  </nav>
+    <nav class="navbar__links" [class.is-open]="menuAbierto">
+      <a routerLink="/inicio" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="menuAbierto = false">Inicio</a>
+      <a routerLink="/mascotas" routerLinkActive="active" (click)="menuAbierto = false">
+        {{ auth.esPersonal() ? 'Mascotas' : 'Mis mascotas' }}
+      </a>
+      <a routerLink="/citas" routerLinkActive="active" (click)="menuAbierto = false">
+        {{ auth.esPersonal() ? 'Agenda' : 'Mis citas' }}
+      </a>
+      <a routerLink="/historial" routerLinkActive="active" (click)="menuAbierto = false">Historial</a>
+    </nav>
 
-  <div class="navbar__user">
-    <div class="navbar__meta">
-      <strong>{{ auth.usuarioActual?.nombre }}</strong>
-      <span>{{ etiquetaRol }}</span>
+    <div class="navbar__user">
+      <div class="navbar__meta">
+        <strong>{{ auth.usuarioActual?.nombre }}</strong>
+        <span>{{ etiquetaRol }}</span>
+      </div>
+      <button type="button" class="navbar__logout" (click)="cerrarSesion()">Salir</button>
     </div>
-    <button type="button" class="navbar__logout" (click)="cerrarSesion()">Salir</button>
   </div>
 </header>

@@ -1,11 +1,15 @@
-<section class="auth-shell">
-  <div class="auth-card compact">
-    <div class="auth-card__form">
-      <p class="eyebrow">Rocky y Ares</p>
-      <h2>Registro de dueño</h2>
-      <p class="muted">Cree su cuenta para gestionar mascotas, solicitar citas y consultar historial.</p>
+<section class="register-hero">
+  <div class="register-hero__media" role="img" aria-label="Mascotas en ambiente cálido"></div>
 
-      <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+  <div class="register-hero__panel">
+    <div class="register-hero__content">
+      <p class="brand">Rocky y Ares</p>
+      <h1>Cree su cuenta de dueño</h1>
+      <p class="support">
+        Registre sus datos para solicitar citas y seguir el historial de sus mascotas.
+      </p>
+
+      <form class="register-form" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
         <div class="grid">
           <label>
             Nombre completo
@@ -14,9 +18,9 @@
           </label>
 
           <label>
-            Teléfono (9 dígitos)
+            Teléfono
             <input type="text" formControlName="telefono" maxlength="9" />
-            <small class="error" *ngIf="submitted && f['telefono'].errors">Teléfono inválido.</small>
+            <small class="error" *ngIf="submitted && f['telefono'].errors">9 dígitos.</small>
           </label>
 
           <label class="span-2">
@@ -40,15 +44,11 @@
 
         <p class="error" *ngIf="error">{{ error }}</p>
 
-        <button type="submit" class="btn-primary" [disabled]="submitted && form.invalid">
-          Crear cuenta
-        </button>
+        <div class="actions">
+          <button type="submit" class="btn" [disabled]="submitted && form.invalid">Crear cuenta</button>
+          <a routerLink="/auth/login" class="btn btn--ghost">Ya tengo cuenta</a>
+        </div>
       </form>
-
-      <p class="switch">
-        ¿Ya tiene cuenta?
-        <a routerLink="/auth/login">Iniciar sesión</a>
-      </p>
     </div>
   </div>
 </section>

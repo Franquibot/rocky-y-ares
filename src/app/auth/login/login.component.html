@@ -1,24 +1,15 @@
-<section class="auth-shell">
-  <div class="auth-card">
-    <aside class="auth-card__aside">
-      <p class="eyebrow">Clínica Veterinaria</p>
-      <h1>Rocky y Ares</h1>
-      <p class="lead">
-        Plataforma de atención para personal clínico y dueños de mascotas:
-        citas, registros e historial en un solo lugar.
+<section class="login-hero">
+  <div class="login-hero__media" role="img" aria-label="Atención veterinaria a una mascota"></div>
+
+  <div class="login-hero__panel">
+    <div class="login-hero__content">
+      <p class="brand">Rocky y Ares</p>
+      <h1>Cuidado veterinario con agenda clara y seguimiento real.</h1>
+      <p class="support">
+        Ingrese para gestionar mascotas, citas e historial desde un solo lugar.
       </p>
-      <ul>
-        <li>Agenda digital con control de horarios</li>
-        <li>Historial clínico por mascota</li>
-        <li>Acceso diferenciado por tipo de usuario</li>
-      </ul>
-    </aside>
 
-    <div class="auth-card__form">
-      <h2>Iniciar sesión</h2>
-      <p class="muted">Ingrese con su cuenta de personal o de dueño.</p>
-
-      <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+      <form class="login-form" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
         <label>
           Usuario
           <input type="text" formControlName="usuario" autocomplete="username" />
@@ -33,20 +24,15 @@
 
         <p class="error" *ngIf="error">{{ error }}</p>
 
-        <button type="submit" class="btn-primary" [disabled]="submitted && form.invalid">Entrar</button>
+        <div class="login-form__actions">
+          <button type="submit" class="btn" [disabled]="submitted && form.invalid">Entrar</button>
+          <a routerLink="/auth/registro" class="btn btn--ghost">Soy dueño, crear cuenta</a>
+        </div>
       </form>
 
-      <p class="switch">
-        ¿Es dueño y aún no tiene cuenta?
-        <a routerLink="/auth/registro">Crear cuenta</a>
-      </p>
-
-      <div class="demo-box">
-        <strong>Cuentas de prueba</strong>
-        <p>Personal: <code>admin</code> / <code>rocky2026</code></p>
-        <p>Recepción: <code>recepcion</code> / <code>rocky2026</code></p>
-        <p>Dueño: <code>maria</code> / <code>maria123</code></p>
-        <p>Dueño: <code>carlos</code> / <code>carlos123</code></p>
+      <div class="login-demo">
+        <p><strong>Personal:</strong> admin · rocky2026</p>
+        <p><strong>Dueño:</strong> maria · maria123</p>
       </div>
     </div>
   </div>

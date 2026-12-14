@@ -1,18 +1,51 @@
-.page__header {
+.detail-hero {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-soft);
+  margin-bottom: 1.1rem;
+  animation: riseIn 0.45s ease;
+}
+
+.detail-hero__media {
+  min-height: 240px;
+  background:
+    linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08)),
+    var(--img-pet) center/cover no-repeat;
+
+  &[data-especie='Gato'] {
+    background:
+      linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08)),
+      url('https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=1000&q=80')
+        center/cover no-repeat;
+  }
+}
+
+.detail-hero__copy {
+  padding: 1.5rem 1.4rem;
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 1.2rem;
+  flex-direction: column;
+  justify-content: center;
+
+  .brand {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--brand);
+  }
 
   h1 {
-    margin: 0;
-    color: #0f3d2e;
+    margin: 0.45rem 0 0.35rem;
+    color: var(--brand-deep);
+    font-size: clamp(1.6rem, 3vw, 2.1rem);
   }
 
   p {
-    margin: 0.35rem 0 0;
-    color: #4a635a;
+    margin: 0;
+    color: var(--muted);
   }
 }
 
@@ -20,45 +53,39 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.6rem;
+  margin-top: 1.2rem;
 }
 
-.btn {
-  text-decoration: none;
-  background: #1f6b52;
-  color: #fff;
-  padding: 0.6rem 0.95rem;
-  border-radius: 8px;
-  font-weight: 600;
-}
-
-.btn--secondary {
-  background: #c9792b;
-}
-
-.btn--ghost {
-  background: #fff;
-  color: #1f6b52;
-  border: 1px solid #1f6b52;
-}
-
-.grid {
+.detail-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 0.9rem;
 }
 
-.card {
-  background: #fff;
-  border: 1px solid #d7e6df;
-  border-radius: 12px;
-  padding: 1.2rem;
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 1.15rem;
+  box-shadow: var(--shadow-soft);
 
   h2 {
-    margin: 0 0 0.8rem;
-    color: #0f3d2e;
+    margin: 0 0 0.75rem;
+    color: var(--brand-deep);
+    font-size: 1.05rem;
   }
 
   p {
     margin: 0.35rem 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .detail-hero {
+    grid-template-columns: 1fr;
+  }
+
+  .detail-hero__media {
+    min-height: 180px;
   }
 }

@@ -1,16 +1,22 @@
 <section class="home">
-  <div class="home__hero">
-    <div>
-      <p class="eyebrow">Rocky y Ares</p>
+  <section class="home-hero">
+    <div class="home-hero__copy">
+      <p class="brand">Rocky y Ares</p>
       <h1>{{ saludo }}</h1>
-      <p>{{ subtitulo }}</p>
+      <p class="support">{{ subtitulo }}</p>
+      <div class="home-hero__actions">
+        <a routerLink="/mascotas/nueva" class="btn">
+          {{ auth.esPersonal() ? 'Registrar mascota' : 'Agregar mi mascota' }}
+        </a>
+        <a routerLink="/citas/nueva" class="btn btn--secondary">
+          {{ auth.esPersonal() ? 'Agendar cita' : 'Solicitar cita' }}
+        </a>
+      </div>
     </div>
-    <div class="home__badge" [class.badge-owner]="auth.esDueno()">
-      {{ auth.esPersonal() ? 'Acceso personal' : 'Portal del dueño' }}
-    </div>
-  </div>
+    <div class="home-hero__visual" role="img" aria-label="Consulta veterinaria"></div>
+  </section>
 
-  <div class="home__stats">
+  <section class="home-metrics" aria-label="Resumen">
     <article>
       <h3>{{ totalMascotas }}</h3>
       <p>{{ auth.esPersonal() ? 'Mascotas registradas' : 'Mis mascotas' }}</p>
@@ -27,32 +33,23 @@
       <h3>{{ totalAtenciones }}</h3>
       <p>Atenciones en historial</p>
     </article>
-  </div>
+  </section>
 
-  <div class="home__actions">
-    <a routerLink="/mascotas/nueva" class="btn">
-      {{ auth.esPersonal() ? 'Registrar mascota' : 'Agregar mi mascota' }}
-    </a>
-    <a routerLink="/citas/nueva" class="btn btn--secondary">
-      {{ auth.esPersonal() ? 'Agendar cita' : 'Solicitar cita' }}
-    </a>
-    <a routerLink="/historial" class="btn btn--ghost">Ver historial</a>
-  </div>
-
-  <section class="home__upcoming" *ngIf="proximas.length">
+  <section class="home-upcoming" *ngIf="proximas.length">
     <div class="section-head">
-      <h2>Próximas citas</h2>
-      <a routerLink="/citas">Ver agenda</a>
+      <h2>Próximas atenciones</h2>
+      <a routerLink="/citas">Ir a la agenda</a>
     </div>
 
     <div class="upcoming-list">
       <article *ngFor="let cita of proximas" [appHighlightProximaCita]="cita">
-        <div>
+        <div class="upcoming-list__photo" aria-hidden="true"></div>
+        <div class="upcoming-list__body">
           <h3>{{ cita.mascotaNombre }}</h3>
           <p>{{ cita.fecha | fechaCita: cita.hora }}</p>
           <p>{{ cita.motivo }}</p>
         </div>
-        <span class="pill">{{ cita.estado | estadoCita }}</span>
+        <span class="status">{{ cita.estado | estadoCita }}</span>
       </article>
     </div>
   </section>

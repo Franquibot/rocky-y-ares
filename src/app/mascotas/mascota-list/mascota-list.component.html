@@ -1,12 +1,12 @@
-<section class="page">
+<section class="page pets">
   <div class="page__header">
     <div>
       <h1>{{ auth.esPersonal() ? 'Mascotas' : 'Mis mascotas' }}</h1>
       <p>
         {{
           auth.esPersonal()
-            ? 'Registro completo de pacientes de Rocky y Ares.'
-            : 'Mascotas vinculadas a su cuenta de dueño.'
+            ? 'Pacientes registrados en Rocky y Ares, con dueño y contacto.'
+            : 'Las mascotas vinculadas a su cuenta para citas e historial.'
         }}
       </p>
     </div>
@@ -15,45 +15,29 @@
     </a>
   </div>
 
-  <div class="table-wrap" *ngIf="mascotas.length; else vacio">
-    <table>
-      <thead>
-        <tr>
-          <th>Mascota</th>
-          <th>Especie</th>
-          <th>Raza</th>
-          <th>Edad</th>
-          <th *ngIf="auth.esPersonal()">Dueño</th>
-          <th *ngIf="auth.esPersonal()">Contacto</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let m of mascotas">
-          <td>
-            <a [routerLink]="['/mascotas', m.id]">{{ m.nombre }}</a>
-          </td>
-          <td>{{ m.especie }}</td>
-          <td>{{ m.raza }}</td>
-          <td>{{ m.edad }} años</td>
-          <td *ngIf="auth.esPersonal()">{{ m.dueno.nombre }}</td>
-          <td *ngIf="auth.esPersonal()">{{ m.dueno.telefono }}</td>
-          <td class="actions">
-            <a [routerLink]="['/mascotas', m.id, 'editar']" *ngIf="auth.esPersonal() || auth.esDueno()">Editar</a>
-            <a [routerLink]="['/historial', m.id]">Historial</a>
-            <a [routerLink]="['/citas/nueva']" [queryParams]="{ mascotaId: m.id }">Cita</a>
-            <button
-              type="button"
-              class="link-danger"
-              *ngIf="auth.esPersonal()"
-              (click)="eliminar(m.id, m.nombre)"
-            >
-              Eliminar
-            </button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+  <div class="pet-grid" *ngIf="mascotas.length; else vacio">
+    <article class="pet-card" *ngFor="let m of mascotas">
+      <div class="pet-card__media" [attr.data-especie]="m.especie" aria-hidden="true"></div>
+      <div class="pet-card__body">
+        <h2><a [routerLink]="['/mascotas', m.id]">{{ m.nombre }}</a></h2>
+        <p class="meta">{{ m.especie }} · {{ m.raza }} · {{ m.edad }} años</p>
+        <p class="owner" *ngIf="auth.esPersonal()">{{ m.dueno.nombre }} · {{ m.dueno.telefono }}</p>
+        <div class="pet-card__actions">
+          <a [routerLink]="['/mascotas', m.id]">Ver</a>
+          <a [routerLink]="['/mascotas', m.id, 'editar']">Editar</a>
+          <a [routerLink]="['/historial', m.id]">Historial</a>
+          <a [routerLink]="['/citas/nueva']" [queryParams]="{ mascotaId: m.id }">Cita</a>
+          <button
+            type="button"
+            class="link-danger"
+            *ngIf="auth.esPersonal()"
+            (click)="eliminar(m.id, m.nombre)"
+          >
+            Eliminar
+          </button>
+        </div>
+      </div>
+    </article>
   </div>
 
   <ng-template #vacio>
