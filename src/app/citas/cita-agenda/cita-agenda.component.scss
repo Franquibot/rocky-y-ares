@@ -1,0 +1,155 @@
+.page__header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+
+  h1 {
+    margin: 0;
+    color: #0f3d2e;
+  }
+
+  p {
+    margin: 0.35rem 0 0;
+    color: #4a635a;
+  }
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  align-items: end;
+  margin-bottom: 1rem;
+
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 0.9rem;
+  }
+
+  input {
+    border: 1px solid #c9d8d1;
+    border-radius: 8px;
+    padding: 0.5rem 0.65rem;
+  }
+}
+
+.btn {
+  text-decoration: none;
+  border: none;
+  background: #1f6b52;
+  color: #fff;
+  padding: 0.65rem 1rem;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn--ghost {
+  background: #fff;
+  color: #1f6b52;
+  border: 1px solid #1f6b52;
+}
+
+.agenda {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.cita-card {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+  background: #fff;
+  border: 1px solid #d7e6df;
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+
+  &.cita-proxima {
+    border-color: #c9792b;
+    box-shadow: 0 0 0 3px rgba(201, 121, 43, 0.2);
+    background: #fff9f2;
+  }
+
+  h3 {
+    margin: 0 0 0.35rem;
+    color: #0f3d2e;
+  }
+
+  p {
+    margin: 0.2rem 0;
+    color: #456;
+  }
+}
+
+.cita-card__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  min-width: 160px;
+
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 0.85rem;
+  }
+
+  select {
+    border: 1px solid #c9d8d1;
+    border-radius: 8px;
+    padding: 0.45rem;
+  }
+}
+
+.estado {
+  display: inline-block;
+  margin-top: 0.45rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.estado--pendiente {
+  background: #fff4ce;
+  color: #8a6d00;
+}
+
+.estado--confirmada {
+  background: #d9f2e7;
+  color: #0f3d2e;
+}
+
+.estado--completada {
+  background: #e8eefc;
+  color: #1d4ed8;
+}
+
+.estado--cancelada {
+  background: #fde8e8;
+  color: #b42318;
+}
+
+.link-danger {
+  border: none;
+  background: none;
+  color: #b42318;
+  cursor: pointer;
+  padding: 0;
+  text-align: left;
+  font-weight: 600;
+}
+
+.empty {
+  background: #fff;
+  border: 1px dashed #c9d8d1;
+  border-radius: 12px;
+  padding: 1.4rem;
+  color: #567;
+}

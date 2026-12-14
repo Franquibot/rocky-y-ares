@@ -1,0 +1,32 @@
+<section class="login">
+  <div class="login__panel">
+    <div class="login__brand">
+      <h1>Rocky y Ares</h1>
+      <p>Clínica Veterinaria</p>
+    </div>
+
+    <form class="login__form" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+      <h2>Ingreso del personal</h2>
+
+      <label>
+        Usuario
+        <input type="text" formControlName="usuario" autocomplete="username" />
+        <small class="error" *ngIf="submitted && f['usuario'].errors">El usuario es obligatorio.</small>
+      </label>
+
+      <label>
+        Contraseña
+        <input type="password" formControlName="clave" autocomplete="current-password" />
+        <small class="error" *ngIf="submitted && f['clave'].errors">
+          La contraseña es obligatoria (mínimo 6 caracteres).
+        </small>
+      </label>
+
+      <p class="error" *ngIf="error">{{ error }}</p>
+
+      <button type="submit" [disabled]="submitted && form.invalid">Entrar</button>
+
+      <p class="login__hint">Demo: usuario <strong>admin</strong> / clave <strong>rocky2026</strong></p>
+    </form>
+  </div>
+</section>

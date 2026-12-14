@@ -1,0 +1,62 @@
+<section class="page">
+  <div class="page__header">
+    <div>
+      <h1>Historial de atención</h1>
+      <p>Consulta y registra atenciones por mascota.</p>
+    </div>
+    <button type="button" class="btn" (click)="mostrarFormulario = !mostrarFormulario" [disabled]="!mascotaId">
+      {{ mostrarFormulario ? 'Cerrar formulario' : 'Registrar atención' }}
+    </button>
+  </div>
+
+  <label class="selector">
+    Mascota
+    <select [(ngModel)]="mascotaId" (ngModelChange)="onMascotaChange()">
+      <option value="">Seleccione</option>
+      <option *ngFor="let m of mascotas" [value]="m.id">{{ m.nombre }} ({{ m.especie }})</option>
+    </select>
+  </label>
+
+  <form
+    class="form-card"
+    *ngIf="mostrarFormulario"
+    [formGroup]="form"
+    (ngSubmit)="onSubmit()"
+    novalidate
+  >
+    <h2>Nueva atención — {{ nombreMascota() }}</h2>
+
+    <label>
+      Fecha
+      <input type="date" formControlName="fecha" />
+      <small class="error" *ngIf="submitted && f['fecha'].errors">Fecha obligatoria.</small>
+    </label>
+
+    <label>
+      Diagnóstico
+      <textarea rows="2" formControlName="diagnostico"></textarea>
+      <small class="error" *ngIf="submitted && f['diagnostico'].errors">Mínimo 5 caracteres.</small>
+    </label>
+
+    <label>
+      Tratamiento
+      <textarea rows="2" formControlName="tratamiento"></textarea>
+      <small class="error" *ngIf="submitted && f['tratamiento'].errors">Mínimo 5 caracteres.</small>
+    </label>
+
+    <button type="submit" class="btn" [disabled]="submitted && form.invalid">Guardar atención</button>
+  </form>
+
+  <div class="timeline" *ngIf="mascotaId && atenciones.length; else vacio">
+    <article class="atencion" *ngFor="let a of atenciones">
+      <h3>{{ a.fecha | fechaCita }}</h3>
+      <p><strong>Diagnóstico:</strong> {{ a.diagnostico }}</p>
+      <p><strong>Tratamiento:</strong> {{ a.tratamiento }}</p>
+    </article>
+  </div>
+
+  <ng-template #vacio>
+    <p class="empty" *ngIf="mascotaId">No hay atenciones registradas para esta mascota.</p>
+    <p class="empty" *ngIf="!mascotaId">Seleccione una mascota para ver su historial.</p>
+  </ng-template>
+</section>

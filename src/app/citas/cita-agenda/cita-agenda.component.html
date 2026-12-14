@@ -1,0 +1,46 @@
+<section class="page">
+  <div class="page__header">
+    <div>
+      <h1>Agenda de citas</h1>
+      <p>Las citas próximas (48 h) aparecen resaltadas.</p>
+    </div>
+    <a routerLink="/citas/nueva" class="btn">Nueva cita</a>
+  </div>
+
+  <div class="filters">
+    <label>
+      Fecha
+      <input type="date" [(ngModel)]="fechaFiltro" (change)="cargar()" />
+    </label>
+    <button type="button" class="btn btn--ghost" (click)="fechaFiltro = ''; cargar()">Ver todas</button>
+  </div>
+
+  <div class="agenda" *ngIf="citas.length; else vacio">
+    <article
+      class="cita-card"
+      *ngFor="let cita of citas"
+      [appHighlightProximaCita]="cita"
+    >
+      <div class="cita-card__main">
+        <h3>{{ cita.mascotaNombre }}</h3>
+        <p>{{ cita.fecha | fechaCita: cita.hora }}</p>
+        <p>{{ cita.motivo }}</p>
+        <span [class]="claseEstado(cita.estado)">{{ cita.estado | estadoCita }}</span>
+      </div>
+
+      <div class="cita-card__actions">
+        <label>
+          Estado
+          <select [ngModel]="cita.estado" (ngModelChange)="cambiarEstado(cita.id, $event)">
+            <option *ngFor="let e of estados" [value]="e">{{ e | estadoCita }}</option>
+          </select>
+        </label>
+        <button type="button" class="link-danger" (click)="eliminar(cita.id)">Eliminar</button>
+      </div>
+    </article>
+  </div>
+
+  <ng-template #vacio>
+    <p class="empty">No hay citas para mostrar.</p>
+  </ng-template>
+</section>

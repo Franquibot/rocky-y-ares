@@ -1,0 +1,15 @@
+<header class="navbar" *ngIf="auth.estaAutenticado()">
+  <div class="navbar__brand">
+    <a routerLink="/inicio">Rocky y Ares</a>
+    <span class="navbar__tag">Clínica Veterinaria</span>
+  </div>
+
+  <nav class="navbar__links">
+    <a routerLink="/inicio" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Inicio</a>
+    <a routerLink="/mascotas" routerLinkActive="active">Mascotas</a>
+    <a routerLink="/citas" routerLinkActive="active">Citas</a>
+    <a routerLink="/historial" routerLinkActive="active">Historial</a>
+  </nav>
+
+  <button type="button" class="navbar__logout" (click)="cerrarSesion()">Salir</button>
+</header>

@@ -1,0 +1,46 @@
+<section class="page">
+  <div class="page__header">
+    <div>
+      <h1>Mascotas</h1>
+      <p>Registro de mascotas y dueños de Rocky y Ares.</p>
+    </div>
+    <a routerLink="/mascotas/nueva" class="btn">Nueva mascota</a>
+  </div>
+
+  <div class="table-wrap" *ngIf="mascotas.length; else vacio">
+    <table>
+      <thead>
+        <tr>
+          <th>Mascota</th>
+          <th>Especie</th>
+          <th>Raza</th>
+          <th>Edad</th>
+          <th>Dueño</th>
+          <th>Contacto</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let m of mascotas">
+          <td>
+            <a [routerLink]="['/mascotas', m.id]">{{ m.nombre }}</a>
+          </td>
+          <td>{{ m.especie }}</td>
+          <td>{{ m.raza }}</td>
+          <td>{{ m.edad }} años</td>
+          <td>{{ m.dueno.nombre }}</td>
+          <td>{{ m.dueno.telefono }}</td>
+          <td class="actions">
+            <a [routerLink]="['/mascotas', m.id, 'editar']">Editar</a>
+            <a [routerLink]="['/historial', m.id]">Historial</a>
+            <button type="button" class="link-danger" (click)="eliminar(m.id, m.nombre)">Eliminar</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <ng-template #vacio>
+    <p class="empty">No hay mascotas registradas.</p>
+  </ng-template>
+</section>

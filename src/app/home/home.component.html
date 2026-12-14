@@ -1,0 +1,31 @@
+<section class="home">
+  <div class="home__hero">
+    <h1>Rocky y Ares</h1>
+    <p>Gestión digital de mascotas, citas e historial clínico.</p>
+  </div>
+
+  <div class="home__stats">
+    <article>
+      <h3>{{ totalMascotas }}</h3>
+      <p>Mascotas registradas</p>
+    </article>
+    <article>
+      <h3>{{ totalCitas }}</h3>
+      <p>Citas en agenda</p>
+    </article>
+    <article>
+      <h3>{{ citasProximas }}</h3>
+      <p>Citas próximas (48 h)</p>
+    </article>
+    <article>
+      <h3>{{ totalAtenciones }}</h3>
+      <p>Atenciones en historial</p>
+    </article>
+  </div>
+
+  <div class="home__actions">
+    <a routerLink="/mascotas/nueva" class="btn">Registrar mascota</a>
+    <a routerLink="/citas/nueva" class="btn btn--secondary">Agendar cita</a>
+    <a routerLink="/historial" class="btn btn--ghost">Ver historial</a>
+  </div>
+</section>

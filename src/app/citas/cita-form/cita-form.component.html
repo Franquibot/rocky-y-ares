@@ -1,0 +1,46 @@
+<section class="page">
+  <h1>Agendar cita</h1>
+  <p class="subtitle">Horario laboral: 09:00 a 17:30.</p>
+
+  <form class="form-card" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+    <label>
+      Mascota
+      <select formControlName="mascotaId">
+        <option value="">Seleccione</option>
+        <option *ngFor="let m of mascotas" [value]="m.id">{{ m.nombre }} ({{ m.especie }})</option>
+      </select>
+      <small class="error" *ngIf="submitted && f['mascotaId'].errors">Seleccione una mascota.</small>
+    </label>
+
+    <div class="grid">
+      <label>
+        Fecha
+        <input type="date" formControlName="fecha" />
+        <small class="error" *ngIf="submitted && f['fecha'].errors?.['required']">Fecha obligatoria.</small>
+        <small class="error" *ngIf="submitted && f['fecha'].errors?.['fechaPasada']">No se permiten fechas pasadas.</small>
+      </label>
+
+      <label>
+        Hora
+        <select formControlName="hora">
+          <option value="">Seleccione</option>
+          <option *ngFor="let h of horasDisponibles" [value]="h">{{ h }}</option>
+        </select>
+        <small class="error" *ngIf="submitted && f['hora'].errors">Seleccione una hora.</small>
+      </label>
+    </div>
+
+    <label>
+      Motivo
+      <textarea rows="3" formControlName="motivo"></textarea>
+      <small class="error" *ngIf="submitted && f['motivo'].errors">Describa el motivo (mín. 5 caracteres).</small>
+    </label>
+
+    <p class="error" *ngIf="error">{{ error }}</p>
+
+    <div class="form-actions">
+      <button type="submit" class="btn" [disabled]="submitted && form.invalid">Guardar cita</button>
+      <a routerLink="/citas" class="btn btn--ghost">Cancelar</a>
+    </div>
+  </form>
+</section>

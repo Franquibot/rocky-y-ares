@@ -1,0 +1,173 @@
+import { Injectable } from '@angular/core';
+import { Atencion, Cita, Dueno, Mascota } from '../models';
+
+const KEYS = {
+  duenos: 'rocky_duenos',
+  mascotas: 'rocky_mascotas',
+  citas: 'rocky_citas',
+  atenciones: 'rocky_atenciones',
+  seed: 'rocky_seed_v1'
+};
+
+@Injectable({ providedIn: 'root' })
+export class StorageService {
+  private asegurarSeed(): void {
+    if (localStorage.getItem(KEYS.seed)) {
+      return;
+    }
+
+    const duenos: Dueno[] = [
+      {
+        id: 'd1',
+        nombre: 'María López',
+        telefono: '987654321',
+        email: 'maria.lopez@email.com'
+      },
+      {
+        id: 'd2',
+        nombre: 'Carlos Ruiz',
+        telefono: '912345678',
+        email: 'carlos.ruiz@email.com'
+      }
+    ];
+
+    const mascotas: Mascota[] = [
+      {
+        id: 'm1',
+        nombre: 'Rocky',
+        especie: 'Perro',
+        raza: 'Labrador',
+        edad: 4,
+        duenoId: 'd1'
+      },
+      {
+        id: 'm2',
+        nombre: 'Ares',
+        especie: 'Perro',
+        raza: 'Pastor alemán',
+        edad: 3,
+        duenoId: 'd2'
+      },
+      {
+        id: 'm3',
+        nombre: 'Luna',
+        especie: 'Gato',
+        raza: 'Siamés',
+        edad: 2,
+        duenoId: 'd1'
+      }
+    ];
+
+    const hoy = new Date();
+    const manana = new Date(hoy);
+    manana.setDate(hoy.getDate() + 1);
+    const pasado = new Date(hoy);
+    pasado.setDate(hoy.getDate() - 7);
+
+    const fmt = (d: Date): string => d.toISOString().slice(0, 10);
+
+    const citas: Cita[] = [
+      {
+        id: 'c1',
+        mascotaId: 'm1',
+        fecha: fmt(manana),
+        hora: '10:00',
+        motivo: 'Vacunación anual',
+        estado: 'confirmada'
+      },
+      {
+        id: 'c2',
+        mascotaId: 'm2',
+        fecha: fmt(hoy),
+        hora: '16:00',
+        motivo: 'Control general',
+        estado: 'pendiente'
+      },
+      {
+        id: 'c3',
+        mascotaId: 'm3',
+        fecha: fmt(pasado),
+        hora: '11:30',
+        motivo: 'Consulta digestiva',
+        estado: 'completada'
+      }
+    ];
+
+    const atenciones: Atencion[] = [
+      {
+        id: 'a1',
+        mascotaId: 'm3',
+        citaId: 'c3',
+        fecha: fmt(pasado),
+        diagnostico: 'Gastritis leve',
+        tratamiento: 'Dieta blanda y protectores gástricos por 5 días'
+      },
+      {
+        id: 'a2',
+        mascotaId: 'm1',
+        fecha: fmt(pasado),
+        diagnostico: 'Control rutinario',
+        tratamiento: 'Sin novedades. Próxima vacuna en 12 meses'
+      }
+    ];
+
+    this.guardar(KEYS.duenos, duenos);
+    this.guardar(KEYS.mascotas, mascotas);
+    this.guardar(KEYS.citas, citas);
+    this.guardar(KEYS.atenciones, atenciones);
+    localStorage.setItem(KEYS.seed, '1');
+  }
+
+  private leer<T>(clave: string): T[] {
+    this.asegurarSeed();
+    const raw = localStorage.getItem(clave);
+    if (!raw) {
+      return [];
+    }
+    try {
+      return JSON.parse(raw) as T[];
+    } catch {
+      return [];
+    }
+  }
+
+  private guardar<T>(clave: string, data: T[]): void {
+    localStorage.setItem(clave, JSON.stringify(data));
+  }
+
+  obtenerDuenos(): Dueno[] {
+    return this.leer<Dueno>(KEYS.duenos);
+  }
+
+  guardarDuenos(duenos: Dueno[]): void {
+    this.guardar(KEYS.duenos, duenos);
+  }
+
+  obtenerMascotas(): Mascota[] {
+    return this.leer<Mascota>(KEYS.mascotas);
+  }
+
+  guardarMascotas(mascotas: Mascota[]): void {
+    this.guardar(KEYS.mascotas, mascotas);
+  }
+
+  obtenerCitas(): Cita[] {
+    return this.leer<Cita>(KEYS.citas);
+  }
+
+  guardarCitas(citas: Cita[]): void {
+    this.guardar(KEYS.citas, citas);
+  }
+
+  obtenerAtenciones(): Atencion[] {
+    return this.leer<Atencion>(KEYS.atenciones);
+  }
+
+  guardarAtenciones(atenciones: Atencion[]): void {
+    this.guardar(KEYS.atenciones, atenciones);
+  }
+
+  generarId(prefijo: string): string {
+    return `${prefijo}_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
+  }
+}
