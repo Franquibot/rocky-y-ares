@@ -1,6 +1,8 @@
+
+
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { Cita, EstadoCita, RolUsuario } from '../models';
+import { Cita, EstadoCita, FranjaHoraria, HorarioClinica, RolUsuario } from '../models';
 import { AuthService } from './auth.service';
 import { MascotaService } from './mascota.service';
 import { StorageService } from './storage.service';
@@ -8,8 +10,7 @@ import { StorageService } from './storage.service';
 @Injectable({ providedIn: 'root' })
 export class CitaService {
   private readonly citasSubject: BehaviorSubject<Cita[]>;
-  private readonly horaInicio = 9;
-  private readonly horaFin = 18;
+  private readonly horario = new HorarioClinica();
 
   constructor(
     private storage: StorageService,
@@ -66,8 +67,11 @@ export class CitaService {
   }
 
   esHorarioLaboral(hora: string): boolean {
-    const [h] = hora.split(':').map(Number);
-    return h >= this.horaInicio && h < this.horaFin;
+    return this.horario.generarFranjas().includes(hora);
+  }
+
+  obtenerFranjas(fecha: string): FranjaHoraria[] {
+    return this.horario.clasificar(fecha, this.citasSubject.value);
   }
 
   haySolapamiento(fecha: string, hora: string, excluirId?: string): boolean {

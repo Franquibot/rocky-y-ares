@@ -21,12 +21,16 @@
       </label>
 
       <label>
-        Hora
+        Hora disponible
         <select formControlName="hora">
-          <option value="">Seleccione</option>
+          <option value="">{{ horasDisponibles.length ? 'Seleccione' : 'Sin horarios libres' }}</option>
           <option *ngFor="let h of horasDisponibles" [value]="h">{{ h }}</option>
         </select>
-        <small class="error" *ngIf="submitted && f['hora'].errors">Seleccione una hora.</small>
+        <small class="hint" *ngIf="horasDisponibles.length">{{ horasDisponibles.length }} horarios libres este día.</small>
+        <small class="error" *ngIf="f['fecha'].value && !horasDisponibles.length">
+          No quedan horarios libres. Elija otro día en el calendario.
+        </small>
+        <small class="error" *ngIf="submitted && f['hora'].errors">Seleccione una hora disponible.</small>
       </label>
     </div>
 
@@ -39,7 +43,7 @@
     <p class="error" *ngIf="error">{{ error }}</p>
 
     <div class="form-actions">
-      <button type="submit" class="btn" [disabled]="submitted && form.invalid">
+      <button type="submit" class="btn" [disabled]="(submitted && form.invalid) || !horasDisponibles.length">
         {{ auth.esPersonal() ? 'Guardar cita' : 'Enviar solicitud' }}
       </button>
       <a routerLink="/citas" class="btn btn--ghost">Cancelar</a>

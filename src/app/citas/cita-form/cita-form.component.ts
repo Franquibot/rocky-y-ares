@@ -1,7 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, ValidationErrors, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Mascota } from '../../models';
+import { Subscription } from 'rxjs';
+import { HorarioClinica, Mascota } from '../../models';
 import { AuthService } from '../../services/auth.service';
 import { CitaService } from '../../services/cita.service';
 import { MascotaService } from '../../services/mascota.service';
@@ -12,12 +13,15 @@ import { MascotaService } from '../../services/mascota.service';
   templateUrl: './cita-form.component.html',
   styleUrl: './cita-form.component.scss'
 })
-export class CitaFormComponent implements OnInit {
+export class CitaFormComponent implements OnInit, OnDestroy {
   form: FormGroup;
   submitted = false;
   error = '';
   mascotas: Mascota[] = [];
   horasDisponibles: string[] = [];
+  private readonly horario = new HorarioClinica();
+  private horaPreferida = '';
+  private fechaSub?: Subscription;
 
   constructor(
     private fb: FormBuilder,
@@ -33,11 +37,6 @@ export class CitaFormComponent implements OnInit {
       hora: ['', Validators.required],
       motivo: ['', [Validators.required, Validators.minLength(5)]]
     });
-
-    for (let h = 9; h < 18; h++) {
-      this.horasDisponibles.push(`${h.toString().padStart(2, '0')}:00`);
-      this.horasDisponibles.push(`${h.toString().padStart(2, '0')}:30`);
-    }
   }
 
   get f() {
@@ -56,13 +55,35 @@ export class CitaFormComponent implements OnInit {
 
   ngOnInit(): void {
     this.mascotas = this.mascotaService.obtenerVisibles();
-    const mascotaId = this.route.snapshot.queryParamMap.get('mascotaId');
+    const params = this.route.snapshot.queryParamMap;
+    const mascotaId = params.get('mascotaId');
     if (mascotaId) {
       this.form.patchValue({ mascotaId });
     }
 
-    const hoy = new Date().toISOString().slice(0, 10);
-    this.form.patchValue({ fecha: hoy });
+    this.horaPreferida = params.get('hora') ?? '';
+    this.fechaSub = this.form.get('fecha')?.valueChanges.subscribe(() => this.actualizarHoras());
+    this.form.patchValue({ fecha: params.get('fecha') || this.horario.fechaLocal() });
+  }
+
+  ngOnDestroy(): void {
+    this.fechaSub?.unsubscribe();
+  }
+
+  private actualizarHoras(): void {
+    const fecha = String(this.form.get('fecha')?.value ?? '');
+    this.horasDisponibles = fecha
+      ? this.citaService
+          .obtenerFranjas(fecha)
+          .filter((franja) => franja.estado === 'libre')
+          .map((franja) => franja.hora)
+      : [];
+
+    const preferida = this.horaPreferida;
+    this.horaPreferida = '';
+    const actual = preferida || String(this.form.get('hora')?.value ?? '');
+    const hora = this.horasDisponibles.includes(actual) ? actual : (this.horasDisponibles[0] ?? '');
+    this.form.get('hora')?.setValue(hora, { emitEvent: false });
   }
 
   fechaNoPasada = (control: AbstractControl): ValidationErrors | null => {

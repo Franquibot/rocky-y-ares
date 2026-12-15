@@ -5,32 +5,79 @@
       <p>
         {{
           auth.esPersonal()
-            ? 'Confirme solicitudes, controle horarios y actualice estados.'
-            : 'Solicite citas y cancele pendientes cuando lo necesite. Las próximas aparecen resaltadas.'
+            ? 'Elija un día del calendario y reserve solo los horarios que siguen libres.'
+            : 'Vea los horarios disponibles y solicite una cita. Las próximas aparecen resaltadas.'
         }}
       </p>
     </div>
-    <a routerLink="/citas/nueva" class="btn">
+    <a routerLink="/citas/nueva" class="btn" [queryParams]="{ fecha: fechaFiltro }">
       {{ auth.esPersonal() ? 'Nueva cita' : 'Solicitar cita' }}
     </a>
   </div>
 
-  <div class="filters">
-    <label>
-      Fecha
-      <input type="date" [(ngModel)]="fechaFiltro" (change)="cargar()" />
-    </label>
-    <button type="button" class="btn btn--ghost" (click)="fechaFiltro = ''; cargar()">Ver todas</button>
+  <div class="calendario-layout">
+    <section class="calendario" aria-label="Calendario de citas">
+      <div class="calendario__nav">
+        <button type="button" (click)="mesAnterior()" aria-label="Mes anterior">‹</button>
+        <h2>{{ mesTitulo }}</h2>
+        <button type="button" (click)="mesSiguiente()" aria-label="Mes siguiente">›</button>
+      </div>
+      <button type="button" class="btn btn--ghost calendario__hoy" (click)="irHoy()">Hoy</button>
+
+      <div class="calendario__semana">
+        <span *ngFor="let dia of diasSemana">{{ dia }}</span>
+      </div>
+      <div class="calendario__grid">
+        <button
+          type="button"
+          class="dia"
+          *ngFor="let dia of dias"
+          [class.is-out]="!dia.esMesActual"
+          [class.is-hoy]="dia.esHoy"
+          [class.is-selected]="dia.fecha === fechaFiltro"
+          [attr.aria-pressed]="dia.fecha === fechaFiltro"
+          [attr.aria-label]="dia.fecha"
+          (click)="seleccionarDia(dia.fecha)"
+        >
+          <span>{{ dia.numero }}</span>
+          <i *ngIf="dia.ocupadas" class="dia__marca">{{ dia.ocupadas }}</i>
+        </button>
+      </div>
+    </section>
+
+    <section class="franjas" aria-label="Horarios del día">
+      <div class="franjas__head">
+        <h2>{{ fechaFiltro | fechaCita }}</h2>
+        <p>{{ libres }} disponibles de {{ franjas.length }}</p>
+      </div>
+      <ul class="leyenda">
+        <li><span class="muestra muestra--libre"></span> Disponible</li>
+        <li><span class="muestra muestra--ocupada"></span> Ocupado</li>
+        <li><span class="muestra muestra--pasada"></span> Pasado</li>
+      </ul>
+      <div class="franjas__grid">
+        <button
+          type="button"
+          class="franja"
+          *ngFor="let franja of franjas"
+          [class.franja--libre]="franja.estado === 'libre'"
+          [class.franja--ocupada]="franja.estado === 'ocupada'"
+          [class.franja--pasada]="franja.estado === 'pasada'"
+          [appHighlightProximaCita]="franja.citaVisible ?? null"
+          (click)="reservar(franja)"
+        >
+          <strong>{{ franja.hora }}</strong>
+          <span>{{ etiquetaFranja(franja) }}</span>
+        </button>
+      </div>
+    </section>
   </div>
 
+  <h2 class="bloque-titulo">Citas de este día</h2>
   <p class="error" *ngIf="error">{{ error }}</p>
 
   <div class="agenda" *ngIf="citas.length; else vacio">
-    <article
-      class="cita-card"
-      *ngFor="let cita of citas"
-      [appHighlightProximaCita]="cita"
-    >
+    <article class="cita-card" *ngFor="let cita of citas" [appHighlightProximaCita]="cita">
       <div class="cita-card__main">
         <h3>{{ cita.mascotaNombre }}</h3>
         <p>{{ cita.fecha | fechaCita: cita.hora }}</p>
@@ -65,6 +112,6 @@
   </div>
 
   <ng-template #vacio>
-    <p class="empty">No hay citas para mostrar.</p>
+    <p class="empty">Este día no tiene citas registradas. Las franjas verdes están libres.</p>
   </ng-template>
 </section>

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Atencion, Cita, Dueno, Mascota, Usuario } from '../models';
+import { Atencion, Cita, Dueno, HorarioClinica, Mascota, Usuario } from '../models';
 
 const KEYS = {
   usuarios: 'rocky_usuarios',
@@ -7,10 +7,10 @@ const KEYS = {
   mascotas: 'rocky_mascotas',
   citas: 'rocky_citas',
   atenciones: 'rocky_atenciones',
-  seed: 'rocky_seed_v2'
+  seed: 'rocky_seed_v3'
 };
 
-const LEGACY_SEEDS = ['rocky_seed_v1'];
+const LEGACY_SEEDS = ['rocky_seed_v1', 'rocky_seed_v2'];
 
 @Injectable({ providedIn: 'root' })
 export class StorageService {
@@ -110,18 +110,22 @@ export class StorageService {
       }
     ];
 
-    const hoy = new Date();
-    const manana = new Date(hoy);
-    manana.setDate(hoy.getDate() + 1);
-    const pasado = new Date(hoy);
-    pasado.setDate(hoy.getDate() - 7);
-    const fmt = (d: Date): string => d.toISOString().slice(0, 10);
+    const horario = new HorarioClinica();
+    const desplazar = (dias: number): string => {
+      const fecha = new Date();
+      fecha.setDate(fecha.getDate() + dias);
+      return horario.fechaLocal(fecha);
+    };
+    const hoy = desplazar(0);
+    const manana = desplazar(1);
+    const enDosDias = desplazar(2);
+    const pasado = desplazar(-7);
 
     const citas: Cita[] = [
       {
         id: 'c1',
         mascotaId: 'm1',
-        fecha: fmt(manana),
+        fecha: manana,
         hora: '10:00',
         motivo: 'Vacunación anual',
         estado: 'confirmada',
@@ -130,7 +134,7 @@ export class StorageService {
       {
         id: 'c2',
         mascotaId: 'm2',
-        fecha: fmt(hoy),
+        fecha: hoy,
         hora: '16:00',
         motivo: 'Control general',
         estado: 'pendiente',
@@ -139,12 +143,21 @@ export class StorageService {
       {
         id: 'c3',
         mascotaId: 'm3',
-        fecha: fmt(pasado),
+        fecha: pasado,
         hora: '11:30',
         motivo: 'Consulta digestiva',
         estado: 'completada',
         solicitadoPor: 'personal',
         notasPersonal: 'Atención completada en consulta'
+      },
+      {
+        id: 'c4',
+        mascotaId: 'm3',
+        fecha: enDosDias,
+        hora: '09:30',
+        motivo: 'Control de peso',
+        estado: 'confirmada',
+        solicitadoPor: 'personal'
       }
     ];
 
@@ -153,7 +166,7 @@ export class StorageService {
         id: 'a1',
         mascotaId: 'm3',
         citaId: 'c3',
-        fecha: fmt(pasado),
+        fecha: pasado,
         diagnostico: 'Gastritis leve',
         tratamiento: 'Dieta blanda y protectores gástricos por 5 días',
         veterinario: 'Ana Torres'
@@ -161,7 +174,7 @@ export class StorageService {
       {
         id: 'a2',
         mascotaId: 'm1',
-        fecha: fmt(pasado),
+        fecha: pasado,
         diagnostico: 'Control rutinario',
         tratamiento: 'Sin novedades. Próxima vacuna en 12 meses',
         veterinario: 'Ana Torres'

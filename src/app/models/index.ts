@@ -57,3 +57,6 @@ export interface UsuarioSesion {
   rol: RolUsuario;
   duenoId?: string;
 }
+
+export { HorarioClinica } from './horario-clinica';
+export type { EstadoFranja, FranjaHoraria } from './horario-clinica';

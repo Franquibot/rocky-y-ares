@@ -6,7 +6,7 @@ import { Cita } from '../../models';
   standalone: false
 })
 export class HighlightProximaCitaDirective implements OnChanges {
-  @Input('appHighlightProximaCita') cita!: Cita;
+  @Input('appHighlightProximaCita') cita: Cita | null = null;
   @Input() horasVentana = 48;
 
   constructor(

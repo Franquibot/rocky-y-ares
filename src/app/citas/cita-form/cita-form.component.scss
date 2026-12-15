@@ -50,6 +50,12 @@ textarea {
   }
 }
 
+.hint {
+  color: var(--brand-mid);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
 .form-actions {
   display: flex;
   flex-wrap: wrap;
